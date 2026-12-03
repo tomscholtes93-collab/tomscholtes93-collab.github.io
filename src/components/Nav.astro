@@ -15,6 +15,7 @@ const t = (k: string) => translate(k, locale);
 const home = localizePath('/', locale);
 const projects = localizePath('/projects/', locale);
 const notes = localizePath('/notes/', locale);
+const videos = localizePath('/videos/', locale);
 const about = localizePath('/about/', locale);
 const cv = localizePath('/cv/', locale);
 ---
@@ -28,6 +29,9 @@ const cv = localizePath('/cv/', locale);
     <nav class="nav-links" id="primary-navigation" aria-label={t('footer.col.site')}>
       <a href={notes} aria-current={current('notes', notes)}>
         {t('nav.notes')}
+      </a>
+      <a href={videos} aria-current={current('videos', videos)}>
+        {t('nav.videos')}
       </a>
       <a href={about} aria-current={current('about', about)}>
         {t('nav.about')}

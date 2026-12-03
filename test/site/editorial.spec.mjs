@@ -48,6 +48,7 @@ for (const locale of locales)
         '/',
         '/notes/',
         '/notes/when-the-assistant-sleeps/',
+        '/videos/',
         '/tags/',
         '/notes/archive/',
         '/about/',
@@ -73,7 +74,7 @@ for (const locale of locales)
           `https://tomscholtes.com${local(locale, '/rss.xml')}`,
         );
         if (path === '/') {
-          await expect(page.locator('.notes-list > li')).toHaveCount(7);
+          await expect(page.locator('.notes-list > li')).toHaveCount(9);
           const firstEssay = await page
             .locator('.notes-list a.note-entry')
             .first()
@@ -231,7 +232,7 @@ for (const mode of ['no-js', 'reduced-motion', 'enhancement-failure']) {
       await page.goto(`http://127.0.0.1:4327${local(locale)}`);
       await settle(page);
       await readable(page);
-      await expect(page.locator('.notes-list > li')).toHaveCount(7);
+      await expect(page.locator('.notes-list > li')).toHaveCount(9);
       if (mode === 'no-js') await expect(page.locator('.nav-links')).toBeVisible();
       else {
         const toggle = page.locator('.nav-toggle');
@@ -410,6 +411,7 @@ test('all editorial reading paths resolve to real content and fragment targets',
       ]);
     for (const href of links) {
       const url = new URL(href, `http://127.0.0.1:4327${local(locale)}`);
+      if (url.origin !== 'http://127.0.0.1:4327') continue;
       const response = await request.get(url.pathname);
       expect(response.status(), href).toBe(200);
       if (url.hash) expect(await response.text(), href).toContain(`id="${url.hash.slice(1)}"`);
@@ -421,5 +423,36 @@ test('all editorial reading paths resolve to real content and fragment targets',
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page.locator('.notes-index-header:not(.editorial-masthead) h1')).toBeVisible();
     await expect(page.locator('.notes-list')).toBeVisible();
+  }
+});
+
+test('the featured film waits for keyboard activation on both reading surfaces', async ({
+  page,
+}) => {
+  const youtubeRequests = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname.includes('youtube')) youtubeRequests.push(request.url());
+  });
+  // Supply an inert player document. This tests browser behavior without contacting YouTube.
+  await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }),
+  );
+  for (const path of ['/', '/videos/']) {
+    youtubeRequests.length = 0;
+    await page.goto(path);
+    const film = page.locator('youtube-film').first();
+    await expect(film.locator('iframe')).toHaveCount(0);
+    const play = film.getByRole('button', { name: /Who Am I/ });
+    await expect(play).toBeVisible();
+    expect(youtubeRequests).toEqual([]);
+    await play.focus();
+    await page.keyboard.press('Space');
+    const iframe = film.locator('iframe');
+    await expect(iframe).toHaveAttribute(
+      'src',
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\/kDbug_nNCwo\?/,
+    );
+    await expect(iframe).toHaveAttribute('title', /Who Am I/);
+    await expect(film.getByRole('link')).toBeVisible();
   }
 });

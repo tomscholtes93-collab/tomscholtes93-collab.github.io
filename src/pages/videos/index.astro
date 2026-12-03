@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageVideo from '../../components/PageVideo.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import VideoFacade from '../../components/VideoFacade.astro';
+import DisplayPanel from '../../components/islands/DisplayPanel.jsx';
+import TweaksPanel from '../../components/islands/TweaksPanel.jsx';
+import { advaitaVideos, essayVideos, projectVideos } from '../../lib/videos';
+import { getLocale, t as translate, localizePath, type Locale } from '../../i18n';
+const locale = (Astro.currentLocale ?? getLocale(Astro.url)) as Locale;
+const t = (key: string) => translate(key, locale);
+const filmGroups = [
+  { id: 'essay-films', title: 'videos.essays.heading', films: essayVideos },
+  { id: 'projects', title: 'videos.projects.heading', films: projectVideos },
+];
+---
+
+<Base title={t('videos.meta.title')} description={t('videos.meta.description')} path="/videos/">
+  <Nav active="videos" />
+  <main id="main-content" tabindex="-1">
+    <header class="paper notes-index-header editorial-masthead">
+      <div class="container">
+        <h1 class="title">{t('nav.videos')}</h1>
+        <p class="sub">{t('videos.meta.description')}</p>
+        <nav class="reading-actions" aria-label={t('videos.all')}>
+          <a class="reading-link" href="#advaita">
+            {t('videos.advaita.heading')}
+          </a>
+          {filmGroups.map((group) => (
+            <a class="reading-link" href={`#${group.id}`}>
+              {t(group.title)}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <section class="video-section" id="advaita" aria-labelledby="advaita-heading">
+      <div class="container">
+        <div class="group-heading">
+          <h2 id="advaita-heading">{t('videos.advaita.heading')}</h2>
+          <p>{t('videos.privacy')}</p>
+        </div>
+        <ol class="video-grid">
+          {advaitaVideos.map((video) => (
+            <li id={video.id}>
+              <h3>
+                {t(video.titleKey)} <span class="runtime mono">{video.duration}</span>
+              </h3>
+              <VideoFacade video={video} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+    {filmGroups.map((group) => (
+      <section class="video-section" id={group.id} aria-labelledby={`${group.id}-heading`}>
+        <div class="container">
+          <div class="group-heading">
+            <h2 id={`${group.id}-heading`}>{t(group.title)}</h2>
+          </div>
+          <ol class="video-grid">
+            {group.films.map((film) => (
+              <li>
+                <h3>
+                  {group.id === 'essay-films' ? (
+                    <a href={localizePath(`/notes/${film.slug}/`, locale)}>{t(film.titleKey)}</a>
+                  ) : (
+                    t(film.titleKey)
+                  )}
+                </h3>
+                <PageVideo variant="catalogue" slug={film.slug} title={t(film.titleKey)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))}
+  </main>
+  <Footer />
+  <DisplayPanel client:idle />
+  <TweaksPanel client:idle />
+</Base>
+<style>
+  .video-section {
+    border-top: 1px solid var(--rule);
+  }
+  .group-heading {
+    max-width: var(--measure);
+    margin-bottom: var(--space-7);
+  }
+  .group-heading h2 {
+    font:
+      400 var(--step-4)/1.15 'Instrument Serif',
+      serif;
+    margin: 0 0 var(--space-4);
+  }
+  .group-heading p {
+    font-size: var(--step-1);
+    color: var(--ink-2);
+  }
+  .video-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-6);
+  }
+  .video-grid li {
+    min-width: 0;
+  }
+  .video-grid h3 {
+    font:
+      400 var(--step-3)/1.2 'Instrument Serif',
+      serif;
+    margin: 0 0 var(--space-3);
+  }
+  .runtime {
+    color: var(--muted-read);
+    font-size: var(--read-meta);
+    white-space: nowrap;
+  }
+  .video-grid h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.15em;
+  }
+  :global(:lang(ru)) .group-heading h2,
+  :global(:lang(ru)) .video-grid h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: var(--cyr-display-weight);
+  }
+  @media (max-width: 760px) {
+    .video-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+  }
+</style>

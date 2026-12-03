@@ -1,0 +1,58 @@
+---
+import VideoFacade from './VideoFacade.astro';
+import { advaitaVideos } from '../lib/videos';
+import { getLocale, t, localizePath, type Locale } from '../i18n';
+const locale = (Astro.currentLocale ?? getLocale(Astro.url)) as Locale;
+---
+
+<section class="video-feature" aria-labelledby="video-feature-heading">
+  <div class="container feature-grid">
+    <div class="feature-copy">
+      <span class="eyebrow">
+        {t('videos.feature.label', locale)} · {advaitaVideos[0].duration}
+      </span>
+      <h2 id="video-feature-heading">{t('videos.feature.heading', locale)}</h2>
+      <p>{t('videos.feature.description', locale)}</p>
+      <a class="reading-link" href={localizePath('/videos/', locale)}>
+        {t('videos.browse', locale)} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <VideoFacade video={advaitaVideos[0]} />
+  </div>
+</section>
+<style>
+  .video-feature {
+    border-block: 1px solid var(--rule);
+    background: var(--bg-2);
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .feature-copy {
+    min-width: 0;
+  }
+  .feature-copy h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: var(--step-4);
+    font-weight: 400;
+    line-height: 1.12;
+    margin-block: var(--space-4);
+  }
+  .feature-copy p {
+    font-size: var(--step-1);
+    color: var(--ink-2);
+  }
+  :global(:lang(ru)) .feature-copy h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: var(--cyr-display-weight);
+  }
+  @media (max-width: 760px) {
+    .feature-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+</style>

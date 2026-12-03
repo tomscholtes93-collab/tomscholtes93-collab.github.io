@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import NoteCard from '../components/NoteCard.astro';
+import VideoFeature from '../components/VideoFeature.astro';
 import RevealObserver from '../components/RevealObserver.astro';
 import DisplayPanel from '../components/islands/DisplayPanel.jsx';
 import TweaksPanel from '../components/islands/TweaksPanel.jsx';
@@ -55,6 +56,8 @@ const link = (path: string) => localizePath(path, locale);
         )}
       </div>
     </header>
+
+    <VideoFeature />
 
     <section class="notes-index" id="essays" aria-labelledby="essays-heading">
       <div class="container">

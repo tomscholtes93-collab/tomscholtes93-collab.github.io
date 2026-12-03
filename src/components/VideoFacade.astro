@@ -1,0 +1,117 @@
+---
+import { getLocale, t, type Locale } from '../i18n';
+import type { Episode } from '../lib/videos';
+
+interface Props {
+  video: Episode;
+}
+const { video } = Astro.props;
+const locale = (Astro.currentLocale ?? getLocale(Astro.url)) as Locale;
+const title = t(video.titleKey, locale);
+const playLabel = t('videos.play', locale, { title });
+const watch = `https://www.youtube.com/watch?v=${video.youtubeId}`;
+---
+
+<youtube-film data-video-id={video.youtubeId} data-title={title} data-play-label={playLabel}>
+  <div class="video-frame">
+    <a class="video-facade" href={watch} aria-label={`${t('videos.external', locale)} · ${title}`}>
+      {video.poster && (
+        <img src={video.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+      )}
+      <span class="play-mark" aria-hidden="true">
+        ▶
+      </span>
+    </a>
+  </div>
+  <a class="reading-link watch-link" href={watch} hidden>
+    {t('videos.external', locale)} <span aria-hidden="true">↗</span>
+  </a>
+</youtube-film>
+
+<script>
+  class YoutubeFilm extends HTMLElement {
+    connectedCallback() {
+      const fallback = this.querySelector<HTMLAnchorElement>('.video-facade[href]');
+      if (!fallback) return;
+
+      // Until enhancement is ready, the poster is a normal watch link.
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'video-facade';
+      button.setAttribute('aria-label', this.dataset.playLabel!);
+      button.append(...fallback.childNodes);
+      button.onclick = () => {
+        const player = document.createElement('iframe');
+        player.src = `https://www.youtube-nocookie.com/embed/${this.dataset.videoId}?autoplay=1`;
+        player.title = this.dataset.title!;
+        player.loading = 'lazy';
+        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        button.replaceWith(player);
+        this.querySelector<HTMLAnchorElement>('.watch-link')!.hidden = false;
+        player.focus();
+      };
+      fallback.replaceWith(button);
+    }
+  }
+  customElements.define('youtube-film', YoutubeFilm);
+</script>
+
+<style>
+  youtube-film {
+    display: block;
+    min-width: 0;
+  }
+  .video-frame {
+    aspect-ratio: 16 / 9;
+    background: var(--bg-2);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+  }
+  .video-frame :global(iframe),
+  .video-frame :global(.video-facade) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  .video-frame :global(.video-facade) {
+    cursor: pointer;
+    position: relative;
+    padding: 0;
+    background: var(--bg-2);
+    text-decoration: none;
+  }
+  .video-frame img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+  }
+  .play-mark {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--accent);
+    border-radius: 50%;
+  }
+  .video-frame :global(.video-facade:hover) .play-mark {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .watch-link {
+    margin-top: var(--space-3);
+  }
+  .watch-link[hidden] {
+    display: none;
+  }
+</style>

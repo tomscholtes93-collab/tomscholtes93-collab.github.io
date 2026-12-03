@@ -9,9 +9,10 @@ import { t as translate, getLocale, type Locale } from '../i18n';
 
 interface Props {
   slug: string;
-  variant?: 'inline' | 'section';
+  variant?: 'inline' | 'section' | 'catalogue';
+  title?: string;
 }
-const { slug, variant = 'inline' } = Astro.props;
+const { slug, variant = 'inline', title } = Astro.props;
 
 const locale = (Astro.currentLocale ?? getLocale(Astro.url)) as Locale;
 const t = (k: string) => translate(k, locale);
@@ -22,6 +23,7 @@ const hasVideo =
   existsSync(join(process.cwd(), 'public', 'media', `${slug}.mp4`)) &&
   existsSync(join(process.cwd(), 'public', 'media', `${slug}-poster.jpg`));
 ---
+
 {hasVideo && variant === 'section' && (
   <section class="page-video-band">
     <div class="container">
@@ -41,31 +43,38 @@ const hasVideo =
     </div>
   </section>
 )}
-{hasVideo && variant === 'inline' && (
-  <figure class="page-video">
+{hasVideo && variant !== 'section' && (
+  <figure class:list={['page-video', { 'catalogue-video': variant === 'catalogue' }]}>
     <video
       class="page-video-el"
       controls
-      preload="metadata"
+      preload={variant === 'catalogue' ? 'none' : 'metadata'}
       playsinline
       poster={poster}
-      aria-label={t('pagevideo.cap')}
+      aria-label={title ?? t('pagevideo.cap')}
     >
       <source src={mp4} type="video/mp4" />
     </video>
-    <figcaption>{t('pagevideo.cap')}</figcaption>
+    {variant !== 'catalogue' && <figcaption>{t('pagevideo.cap')}</figcaption>}
   </figure>
 )}
 
 <style>
-  .page-video-band { padding: 8px 0 0; }
-  .page-video-band .page-video { max-width: 920px; }
+  .page-video-band {
+    padding: 8px 0 0;
+  }
+  .page-video-band .page-video {
+    max-width: 920px;
+  }
   .page-video {
     margin: 20px 0 8px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
+  }
+  .catalogue-video {
+    margin: 0;
   }
   .page-video-el {
     width: 100%;
